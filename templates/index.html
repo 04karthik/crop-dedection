@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Agro AI</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    background: url("/static/bg.jpg") no-repeat center/cover;
+}
+
+/* NAVBAR */
+.navbar {
+    display:flex;
+    justify-content:space-between;
+    padding:15px 40px;
+    background:#0a5c2c;
+    color:white;
+}
+.navbar a {
+    color:white;
+    margin-left:20px;
+    text-decoration:none;
+}
+
+/* HERO */
+.hero {
+    text-align:center;
+    padding:80px 20px;
+}
+.hero-box {
+    display:inline-block;
+    padding:30px;
+    background:rgba(0,0,0,0.5);
+    color:white;
+    border-radius:15px;
+}
+
+/* CARD */
+.card {
+    width:350px;
+    margin:40px auto;
+    padding:20px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    text-align:center;
+}
+
+/* BUTTONS */
+button {
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:20px;
+    color:white;
+    font-weight:bold;
+}
+
+.upload { background:#2c3e50; }
+.camera { background:#f39c12; }
+.predict { background:#27ae60; }
+
+/* IMAGE */
+img {
+    width:100%;
+    border-radius:10px;
+}
+
+/* LOADING */
+.step {
+    color:gray;
+}
+.active {
+    color:green;
+}
+
+/* RESULT */
+.result {
+    margin-top:15px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <h2>🌱 Agro AI</h2>
+    <div>
+        <a href="#">Home</a>
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+        <a href="/login">Login</a>
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-box">
+        <h1>Crop Disease Detection</h1>
+        <p>AI-powered farming solution</p>
+    </div>
+</div>
+
+<!-- CARD -->
+<div class="card">
+
+    <h3>Crop Detection</h3>
+
+    <!-- IMAGE PREVIEW -->
+    <img id="preview" src="" style="display:none;">
+
+    <!-- INPUT -->
+    <input type="file" id="fileInput" accept="image/*" capture="environment" hidden>
+
+    <button class="upload" onclick="fileInput.click()">📁 Choose Image</button>
+    <button class="camera" onclick="fileInput.click()">📷 Open Camera</button>
+
+    <button class="predict" onclick="upload()">Predict</button>
+
+    <!-- STEPS -->
+    <div id="steps">
+        <div class="step" id="s1">Uploading...</div>
+        <div class="step" id="s2">Analyzing...</div>
+        <div class="step" id="s3">Detecting...</div>
+        <div class="step" id="s4">Generating Voice...</div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result" id="result"></div>
+
+    <!-- AUDIO -->
+    <audio id="audio" controls></audio>
+
+    <!-- VIDEO -->
+    <iframe id="video" width="100%" height="200"></iframe>
+
+    <!-- MAP -->
+    <iframe id="map" width="100%" height="200"></iframe>
+
+</div>
+
+<script>
+
+fileInput.onchange = function() {
+    let file = fileInput.files[0];
+    if(file){
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    }
+};
+
+function step(id){
+    document.getElementById(id).classList.add("active");
+}
+
+async function upload(){
+
+    let file = fileInput.files[0];
+    if(!file){
+        alert("Select image");
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("file", file);
+
+    step("s1"); await new Promise(r=>setTimeout(r,500));
+    step("s2"); await new Promise(r=>setTimeout(r,500));
+
+    let res = await fetch("/predict",{
+        method:"POST",
+        body:formData
+    });
+
+    let data = await res.json();
+
+    step("s3"); await new Promise(r=>setTimeout(r,500));
+    step("s4");
+
+    if(data.error){
+        result.innerText = "Error!";
+        return;
+    }
+
+    result.innerHTML = `
+        Disease: ${data.disease}<br>
+        Confidence: ${data.confidence}%<br>
+        Problem: ${data.problem}<br>
+        Solution: ${data.solution}
+    `;
+
+    audio.src = data.audio;
+
+    video.src = "https://www.youtube.com/embed/3YxaaGgTQYM";
+
+    map.src = "https://maps.google.com/maps?q=fertilizer%20shop&t=&z=13&ie=UTF8&iwloc=&output=embed";
+}
+
+</script>
+
+</body>
+</html>
